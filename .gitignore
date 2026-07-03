@@ -1,0 +1,10 @@
+# ---- Build output (regenerated every build) ----
+Debug/
+Release/
+
+# ---- IDE-local / machine-specific ----
+.settings/
+*.launch
+
+# ---- OS junk ----
+Thumbs.db
