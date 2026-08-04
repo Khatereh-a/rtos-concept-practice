@@ -44,13 +44,62 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
-
+volatile uint32_t g_stackOverflowCount = 0;
+volatile char g_overflowTaskName[16] = { 0 };
+volatile uint32_t g_mallocFailedCount = 0;
 /* USER CODE END Variables */
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 
 /* USER CODE END FunctionPrototypes */
+
+/* Hook prototypes */
+void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName);
+void vApplicationMallocFailedHook(void);
+
+/* USER CODE BEGIN 4 */
+void vApplicationStackOverflowHook(xTaskHandle xTask, signed char *pcTaskName)
+{
+   /* Run time stack overflow checking is performed if
+   configCHECK_FOR_STACK_OVERFLOW is defined to 1 or 2. This hook function is
+   called if a stack overflow is detected. */
+
+	/* B6 — called when any task overflows its stack (configCHECK_FOR_STACK_OVERFLOW=2) */
+	(void) xTask;
+	g_stackOverflowCount++;
+	/* copy the offending task's name so we can read it in Live Expressions */
+	for (int i = 0; i < 15 && pcTaskName[i]; i++) {
+		g_overflowTaskName[i] = pcTaskName[i];
+	}
+	/* freeze here so a debugger catches it — same idea as Error_Handler */
+	taskDISABLE_INTERRUPTS();
+	for (;;) {
+	}
+}
+/* USER CODE END 4 */
+
+/* USER CODE BEGIN 5 */
+void vApplicationMallocFailedHook(void)
+{
+   /* vApplicationMallocFailedHook() will only be called if
+   configUSE_MALLOC_FAILED_HOOK is set to 1 in FreeRTOSConfig.h. It is a hook
+   function that will get called if a call to pvPortMalloc() fails.
+   pvPortMalloc() is called internally by the kernel whenever a task, queue,
+   timer or semaphore is created. It is also called by various parts of the
+   demo application. If heap_1.c or heap_2.c are used, then the size of the
+   heap available to pvPortMalloc() is defined by configTOTAL_HEAP_SIZE in
+   FreeRTOSConfig.h, and the xPortGetFreeHeapSize() API function can be used
+   to query the size of free heap space that remains (although it does not
+   provide information on how the remaining heap might be fragmented). */
+
+	/* B7 — called when pvPortMalloc() fails (heap full) */
+	g_mallocFailedCount++;
+	taskDISABLE_INTERRUPTS();
+	for (;;) {
+	}
+}
+/* USER CODE END 5 */
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
