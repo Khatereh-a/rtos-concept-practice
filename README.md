@@ -1,2 +1,3 @@
 # rtos-concept-practice
-Hands-on practice with FreeRTOS: tasks, queues, semaphores, and timers
+STM32F407 FreeRTOS bring-up: two CMSIS-OS v2 tasks on CubeIDE
+
